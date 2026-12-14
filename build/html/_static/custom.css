@@ -22,11 +22,28 @@ div.sphinxawesome-container,
 /* ==========================================================================
    CUSTOM HEADER BACKGROUND GRAPHIC (FIXED SINGLE BANNER)
    ========================================================================== */
+/* The banner image (2560x244 px) is shown at the header's height and repeated
+   sideways; the animation slides it by exactly one image width per loop, so
+   the motion is seamless. To change:
+     - speed:     the "60s" in the animation line (bigger = slower)
+     - direction: "normal" = cats move right, "reverse" = cats move left
+     - stop it:   set  animation: none !important;                       */
+:root {
+    --banner-height: 6.5rem;                              /* = header height */
+    --banner-width: calc(var(--banner-height) * 2560 / 244); /* keeps image proportions */
+}
+
+@keyframes cat-banner-scroll {
+    from { background-position: 0 center; }
+    to   { background-position: var(--banner-width) center; }
+}
+
 header {
     background-image: url("cat_banner.png") !important;
-    background-size: cover !important;
-    background-position: center !important;
-    background-repeat: no-repeat !important;
+    background-size: var(--banner-width) var(--banner-height) !important;
+    background-position: 0 center;   /* no !important here: it would freeze the animation */
+    background-repeat: repeat-x !important;
+    animation: cat-banner-scroll 60s linear infinite normal !important;
 
     /* Increases banner height proportionally */
     padding-top: 1.5rem !important;  
@@ -395,4 +412,141 @@ header button.md\:hidden {
     width: 2.5rem !important;
     padding: 0 !important;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Respect visitors who turned on "Reduce motion" in their system settings */
+@media (prefers-reduced-motion: reduce) {
+    header { animation: none !important; }
+}
+
+/* ==========================================================================
+   MOVING CAT STRIP INSIDE THE FOOTER
+   The footer is one dark band: wood-colored line on top, then white cats
+   (cat_banner_dark.png, background = --dark-juniper) moving the same way as
+   the top banner, then the copyright line.
+     - size:      --banner-height below (smaller = smaller cats)
+     - speed / direction: same options as the header animation line
+     - remove it: delete this whole section
+   ========================================================================== */
+footer {
+    --banner-height: 5rem;
+    --banner-width: calc(var(--banner-height) * 2560 / 244);
+
+    /* make room at the top of the footer for the cat strip */
+    padding-top: calc(var(--banner-height) + 0.4rem) !important;
+}
+
+footer::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;                    /* just under the footer's wood-colored line */
+    height: var(--banner-height);
+
+    background-color: var(--dark-juniper);
+    background-image: url("cat_banner_dark.png");   /* white cats on footer color */
+    background-size: var(--banner-width) var(--banner-height);
+    background-position: 0 center;
+    background-repeat: repeat-x;
+    animation: cat-banner-scroll 60s linear infinite normal;
+}
+
+/* The theme gives the copyright row a fixed tall height; let it fit its text */
+footer div.container {
+    height: auto !important;
+    padding-top: 0.4rem !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    footer::before { animation: none; }
+}
+
+/* ==========================================================================
+   SIDEBAR HEIGHT vs. TALL BANNER HEADER (desktop/tablet only)
+   The theme sizes the left sidebar as "screen height minus a 3.5rem header",
+   but our cat banner header is 6.5rem tall. That forced every page to be at
+   least one screen tall *before* the footer, so short pages (e.g. Photo
+   Gallery) needed scrolling to reach the footer. Here the sidebar fits its
+   links instead, and sticks just below the real header when scrolling.
+   ========================================================================== */
+@media (min-width: 768px) {
+    aside#left-sidebar {
+        top: calc(var(--banner-height) + 1px) !important;   /* header + its 1px border */
+        height: auto !important;
+        max-height: calc(100vh - var(--banner-height) - 1px) !important;
+    }
+}
+
+/* Phones: the slide-out menu must cover the footer (the footer is lifted
+   above the sidebar for the desktop layout, see "THE LIFT FIX" above) */
+@media (max-width: 767px) {
+    aside#left-sidebar {
+        z-index: 60 !important;
+    }
+}
+
+/* ==========================================================================
+   FIGURE BOX FITS ITS IMAGE + CAPTION
+   In the .md files, ":width: 50%" puts the 50% on the *image*, so the green
+   box stayed full width around a half-width picture. These rules move that
+   width to the box and let the image fill it. Keep using ":width: NN%"
+   (multiples of 5) as before; figures without :width: shrink to the image.
+   ========================================================================== */
+figure, .figure {
+    width: fit-content !important;
+    max-width: 100% !important;
+}
+
+figure.align-left   { margin-left: 0 !important; margin-right: auto !important; }
+figure.align-center { margin-left: auto !important; margin-right: auto !important; }
+figure.align-right  { margin-left: auto !important; margin-right: 0 !important; }
+
+/* ":width: NN%" on the image -> box is NN% wide, image fills the box */
+figure:has(> a > img[style*="width: 5%"]), figure:has(> img[style*="width: 5%"]) { width: 5% !important; }
+figure:has(> a > img[style*="width: 10%"]), figure:has(> img[style*="width: 10%"]) { width: 10% !important; }
+figure:has(> a > img[style*="width: 15%"]), figure:has(> img[style*="width: 15%"]) { width: 15% !important; }
+figure:has(> a > img[style*="width: 20%"]), figure:has(> img[style*="width: 20%"]) { width: 20% !important; }
+figure:has(> a > img[style*="width: 25%"]), figure:has(> img[style*="width: 25%"]) { width: 25% !important; }
+figure:has(> a > img[style*="width: 30%"]), figure:has(> img[style*="width: 30%"]) { width: 30% !important; }
+figure:has(> a > img[style*="width: 35%"]), figure:has(> img[style*="width: 35%"]) { width: 35% !important; }
+figure:has(> a > img[style*="width: 40%"]), figure:has(> img[style*="width: 40%"]) { width: 40% !important; }
+figure:has(> a > img[style*="width: 45%"]), figure:has(> img[style*="width: 45%"]) { width: 45% !important; }
+figure:has(> a > img[style*="width: 50%"]), figure:has(> img[style*="width: 50%"]) { width: 50% !important; }
+figure:has(> a > img[style*="width: 55%"]), figure:has(> img[style*="width: 55%"]) { width: 55% !important; }
+figure:has(> a > img[style*="width: 60%"]), figure:has(> img[style*="width: 60%"]) { width: 60% !important; }
+figure:has(> a > img[style*="width: 65%"]), figure:has(> img[style*="width: 65%"]) { width: 65% !important; }
+figure:has(> a > img[style*="width: 70%"]), figure:has(> img[style*="width: 70%"]) { width: 70% !important; }
+figure:has(> a > img[style*="width: 75%"]), figure:has(> img[style*="width: 75%"]) { width: 75% !important; }
+figure:has(> a > img[style*="width: 80%"]), figure:has(> img[style*="width: 80%"]) { width: 80% !important; }
+figure:has(> a > img[style*="width: 85%"]), figure:has(> img[style*="width: 85%"]) { width: 85% !important; }
+figure:has(> a > img[style*="width: 90%"]), figure:has(> img[style*="width: 90%"]) { width: 90% !important; }
+figure:has(> a > img[style*="width: 95%"]), figure:has(> img[style*="width: 95%"]) { width: 95% !important; }
+figure:has(> a > img[style*="width: 100%"]), figure:has(> img[style*="width: 100%"]) { width: 100% !important; }
+
+figure:has(img[style*="width:"]) img {
+    width: 100% !important;
+    height: auto !important;
+}
+
+/* Phones: let small figures use the full width so pictures stay readable */
+@media (max-width: 767px) {
+    html body figure:has(a > img[style*="width:"]),
+    html body figure:has(img[style*="width:"]) { width: 100% !important; }
+}
+
+/* Captions: the theme adds a 3rem bottom margin under every figure caption,
+   which left a big empty strip at the bottom of the green box. Keep the box
+   tight: image, a small gap, caption, then just the box's own padding. */
+figure img {
+    display: block !important;          /* no stray line-height gap under the image */
+}
+figure figcaption,
+.figure .caption {
+    margin-top: 0.6rem !important;
+    margin-bottom: 0 !important;
+}
+figure figcaption p,
+.figure .caption p {
+    margin: 0 !important;
 }
