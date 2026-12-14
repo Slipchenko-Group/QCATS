@@ -422,8 +422,10 @@ header button.md\:hidden {
 /* ==========================================================================
    MOVING CAT STRIP INSIDE THE FOOTER
    The footer is one dark band: wood-colored line on top, then white cats
-   (cat_banner_dark.png, background = --dark-juniper) moving the same way as
-   the top banner, then the copyright line.
+   (cat_banner_dark.png: the top banner color-inverted AND mirrored, so the
+   cats face left; background = --dark-juniper) walking LEFT, opposite to
+   the top banner, then the copyright line. To make them walk right again,
+   use "normal" in the animation line and un-mirror the image.
      - size:      --banner-height below (smaller = smaller cats)
      - speed / direction: same options as the header animation line
      - remove it: delete this whole section
@@ -449,7 +451,7 @@ footer::before {
     background-size: var(--banner-width) var(--banner-height);
     background-position: 0 center;
     background-repeat: repeat-x;
-    animation: cat-banner-scroll 60s linear infinite normal;
+    animation: cat-banner-scroll 60s linear infinite reverse;   /* walk left */
 }
 
 /* The theme gives the copyright row a fixed tall height; let it fit its text */
